@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OfficialReview — NFL Crews</title>
+<meta name="claude:search" content="A prototype website of NFL officiating crew statistics: flags per game by referee crew, penalty-type fingerprints, home and road splits, scoring and recent game logs. Visitors pick a season or a crew and compare it with the league average. Styled like a football field with penalty-flag yellow accents; a sports analytics site similar to a stats reference page.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3CclipPath id='l'%3E%3Ccircle cx='86' cy='86' r='56'/%3E%3C/clipPath%3E%3Cpattern id='s' width='22' height='22' patternUnits='userSpaceOnUse' x='-2'%3E%3Crect width='22' height='22' fill='#fff'/%3E%3Crect width='11' height='22' fill='#111'/%3E%3C/pattern%3E%3C/defs%3E%3Ccircle cx='86' cy='86' r='66' fill='#fff'/%3E%3Cg clip-path='url(#l)'%3E%3Cpath d='M34 160 C34 126 56 110 86 110 C116 110 138 126 138 160 Z' fill='url(#s)' stroke='#111' stroke-width='5'/%3E%3Ccircle cx='86' cy='80' r='21' fill='#111'/%3E%3Cpath d='M63 77 A23 23 0 0 1 109 77 Z' fill='#fff' stroke='#111' stroke-width='5'/%3E%3Cpath d='M106 77 L122 80' stroke='#111' stroke-width='7' stroke-linecap='round'/%3E%3C/g%3E%3Ccircle cx='86' cy='86' r='66' fill='none' stroke='#111' stroke-width='20'/%3E%3Cline x1='136' y1='136' x2='178' y2='178' stroke='#111' stroke-width='30' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a stats desk on gameday — direct, numerate, a little swagger.
+   IDEA: the referee's crew scouting card; the hero is the field itself.
+   PICTURE: every crew as a yard-line bar on turf, ending in a thrown yellow flag.
+   COLOUR and TYPE: turf green field, white chalk, flag yellow; Barlow Condensed numerals + Barlow.
+   LAYOUT: full-bleed turf hero with the ranking, then crew card, leaderboard, fingerprint grid, trends. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1310);--ink:light-dark(#121512,#ecefea);--mute:light-dark(#5b625c,#9ba39c);--line:light-dark(#e2e5e1,#26302a);--card:light-dark(#f5f7f4,#161d18);--turf:light-dark(#1d6b3a,#14482a);--turf2:light-dark(#195f33,#103d23);--flag:#FFC400;--hot:light-dark(#d98b00,#f2b233);--cool:light-dark(#2f7d55,#5cc18c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,4vw,40px)}h3{font-size:22px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mute);max-width:66ch;margin:.5rem 0 1.5rem}
+.fig{position:relative;min-height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px;scroll-behavior:smooth}
+button,select{font:inherit;font-size:16px;min-height:44px;border-radius:8px;cursor:pointer}
+:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{font-weight:600;color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--turf2);color:#fff;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px max(5vw,16px)}
+.brand{font:700 22px/1 Oswald,"Barlow Condensed",sans-serif;letter-spacing:1px;text-transform:uppercase;color:#fff;text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand svg{width:44px;height:44px;color:#fff;flex:none}
+.nav{display:flex;gap:4px 18px;flex-wrap:wrap;margin-left:auto}.nav a{color:#e3f0e7;text-decoration:none;font-weight:500;padding:8px 0}.nav a:hover{color:var(--flag)}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<clipPath id="orLens"><circle cx="84" cy="84" r="51"/></clipPath>
+<pattern id="orStripes" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#ffffff"/><rect width="6" height="12" fill="#111111"/></pattern>
+<symbol id="orMark" viewBox="0 0 200 200"><g clip-path="url(#orLens)"><rect x="20" y="20" width="130" height="130" fill="#ffffff"/><rect x="78" y="90" width="12" height="18" fill="#111111"/><path d="M36 150 C36 120 56 104 84 104 C112 104 132 120 132 150 Z" fill="url(#orStripes)" stroke="#111111" stroke-width="3"/><path d="M74 104 L84 117 L94 104 Z" fill="#111111"/><circle cx="84" cy="80" r="16" fill="#111111"/><path d="M67 77 A17 17 0 0 1 101 77 Z" fill="#ffffff" stroke="#111111" stroke-width="3" stroke-linejoin="round"/><path d="M99 77 L112 79" stroke="#111111" stroke-width="4" stroke-linecap="round"/></g><circle cx="84" cy="84" r="56" fill="none" stroke="currentColor" stroke-width="12"/><line x1="126" y1="126" x2="170" y2="170" stroke="currentColor" stroke-width="20" stroke-linecap="round"/></symbol>
+<clipPath id="orLensS"><circle cx="86" cy="86" r="56"/></clipPath>
+<pattern id="orStripesS" width="22" height="22" patternUnits="userSpaceOnUse" x="-2"><rect width="22" height="22" fill="#ffffff"/><rect width="11" height="22" fill="#111111"/></pattern>
+<symbol id="orMarkS" viewBox="0 0 200 200"><g clip-path="url(#orLensS)"><rect x="20" y="20" width="140" height="140" fill="#ffffff"/><path d="M34 160 C34 126 56 110 86 110 C116 110 138 126 138 160 Z" fill="url(#orStripesS)" stroke="#111111" stroke-width="5"/><circle cx="86" cy="80" r="21" fill="#111111"/><path d="M63 77 A23 23 0 0 1 109 77 Z" fill="#ffffff" stroke="#111111" stroke-width="5" stroke-linejoin="round"/><path d="M106 77 L122 80" stroke="#111111" stroke-width="7" stroke-linecap="round"/></g><circle cx="86" cy="86" r="66" fill="none" stroke="currentColor" stroke-width="20"/><line x1="136" y1="136" x2="178" y2="178" stroke="currentColor" stroke-width="30" stroke-linecap="round"/></symbol></defs></svg>
+<header class="top"><a class="brand" href="#top" aria-label="OfficialReview home"><svg role="img" aria-label="OfficialReview logo"><use href="#orMarkS"/></svg>Official Review</a>
+<nav class="nav"><a href="#top">This week</a><a href="#odds">Betting board</a><a href="#rankings">Rankings</a><a href="#crew">Crew card</a><a href="#prints">Fingerprints</a><a href="#trend">Trends</a><a href="#about">About</a></nav></header>
+
+<style>
+.rankband{background-color:var(--turf2)!important}
+.hero{background:var(--turf);color:#fff;background-image:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(255,255,255,.09) calc(10% - 1px) 10%)}
+.hero h1{font-size:clamp(34px,5.2vw,54px)}.hero .lede{color:#cfe3d5}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:clamp(20px,4vw,56px);align-items:start}
+.kfig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.kfig div{border-top:2px solid rgba(255,255,255,.35);padding-top:8px}.kfig b{display:block;font:700 clamp(28px,3.4vw,40px)/1 "Barlow Condensed",sans-serif}.kfig span{font-size:13px;color:#cfe3d5}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4);padding:0 14px}.seg button[aria-pressed=true]{background:var(--flag);color:#121512;border-color:var(--flag);font-weight:600}
+.rank{position:relative;display:grid;gap:5px}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.2em;align-items:center;gap:10px;background:none;border:0;color:#fff;padding:0;min-height:30px;text-align:left;font-size:15px}
+.row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .bar{position:relative;height:16px}
+.row .bar s{position:absolute;inset:0 auto 0 0;background:rgba(255,255,255,.88);border-radius:0 3px 3px 0;transition:width .5s}
+.row .bar s::after{content:"";position:absolute;right:-12px;top:-6px;width:13px;height:16px;background:var(--flag);clip-path:polygon(0 0,100% 12%,78% 50%,100% 88%,0 100%)}
+.row .v{font:700 18px/1 "Barlow Condensed",sans-serif;text-align:right}.row:hover .nm,.row.sel .nm{color:var(--flag)}
+.avg{position:absolute;top:-8px;bottom:-4px;border-left:2px dashed var(--flag);pointer-events:none}.avg em{position:absolute;top:-20px;left:4px;font:600 12px Barlow;color:var(--flag);white-space:nowrap;font-style:normal}
+.note{font-size:13px;color:#cfe3d5;margin-top:14px}
+@media(max-width:860px){.hgrid{grid-template-columns:1fr}}
+@media(max-width:420px){.row{grid-template-columns:6.6em minmax(0,1fr) 2.8em;font-size:14px}}
+</style>
+
+<style>
+.wk{background:var(--turf);color:#fff;background-image:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(255,255,255,.09) calc(10% - 1px) 10%)}
+.wk h1{font-size:clamp(34px,5.2vw,54px)}.wk .lede{color:#cfe3d5;margin-bottom:1rem}
+.wkhead{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:end;margin-bottom:22px}
+.wk .kfig{margin:0}
+.status{display:inline-flex;align-items:center;gap:8px;background:rgba(0,0,0,.22);border-radius:20px;padding:6px 14px;font-size:14px;margin-bottom:12px}.status i{width:10px;height:13px;background:var(--flag);clip-path:polygon(0 0,100% 12%,78% 50%,100% 88%,0 100%);flex:none}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.gm{background:var(--bg);color:var(--ink);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.gm .when{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.gm{position:relative;overflow:hidden;padding-top:20px}.gm::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:linear-gradient(90deg,var(--a1) 0 50%,var(--h1) 50% 100%)}
+.gm .tm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}.gm .tm>small{font:500 14px Barlow;color:var(--mute)}
+.side{display:flex;align-items:center;gap:10px}.side.h{flex-direction:row-reverse;text-align:right}
+.badge{flex:none;width:52px;height:52px;border-radius:12px;display:grid;place-items:center;font:700 21px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em;border-bottom:5px solid;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.side span{font-size:14px;font-weight:600;line-height:1.2}
+.gm .ln{display:flex;gap:6px;flex-wrap:wrap}.gm .ln span{background:var(--card);border-radius:6px;padding:3px 8px;font-size:14px;font-weight:600;white-space:nowrap}
+.gm .pen{font-size:13px;color:var(--mute)}.gm .pen b{color:var(--ink);font-weight:600}
+.gm label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}.gm select{min-width:0;flex:1;min-height:40px;font-size:15px}
+.gm .fixed{font-weight:600;font-size:15px}.gm .fixed em{font-style:normal;color:var(--mute);font-weight:400}
+.imp{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:8px;font-size:14px}
+.imp div{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:8px;align-items:baseline}.imp div>span:first-child{color:var(--mute);font-size:13px}
+.tag{display:inline-block;border-radius:5px;padding:1px 7px;font-weight:600;font-size:13px;white-space:nowrap;background:var(--card)}
+.tag.o{background:color-mix(in srgb,var(--hot) 25%,transparent)}.tag.u{background:color-mix(in srgb,var(--cool) 25%,transparent)}
+.imp .tba{color:var(--mute);font-size:13px;grid-template-columns:1fr}
+.disc{font-size:13px;color:#cfe3d5;margin-top:16px}
+@media(max-width:760px){.wkhead{grid-template-columns:1fr}}
+</style>
+<section class="band wk" id="top"><div class="wrap">
+<div class="wkhead"><div><div class="status" id="wstatus"><i></i><span></span></div><h1 id="wtitle"></h1><p class="lede" id="wlede"></p></div>
+<div class="kfig" id="wfig"></div></div>
+<div class="games" id="games"></div>
+<p class="disc">Leans come from each crew's games since 2021, measured against the betting total and that season's league averages; "pass yds" is both teams combined. Sample sizes are small and referee effects are modest, so treat these as context, not picks. For information only, not betting advice. Gambling problem? Call 1-800-GAMBLER.</p>
+</div></section>
+
+<style>
+#odds .scroll{margin-top:6px}#odds td:nth-child(5),#odds td:last-child{text-align:left}
+</style>
+<section class="band" id="odds"><div class="wrap">
+<h2 id="otitle"></h2><p class="lede" id="olede"></p>
+<div class="scroll"><table id="otable"><thead><tr><th>Referee</th><th>Games</th><th>Over %</th><th>Avg vs total</th><th>Total lean</th><th>Pass yds Δ</th><th>Rush yds Δ</th><th>Flags Δ</th><th>DPI yds Δ</th><th>Fantasy read</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+<section class="band hero rankband" id="rankings"><div class="wrap hgrid">
+<div><h1 id="htitle"></h1><p class="lede" id="hlede"></p>
+<div class="seg" id="seasons" role="group" aria-label="Season"></div>
+<div class="kfig" id="kfig"></div>
+<p class="note">Flags = accepted penalties, from play-by-play. Select a crew in the chart to open its card.</p></div>
+<div><div class="rank" id="rank"></div></div>
+</div></section>
+
+<style>
+.crewhead{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;margin-bottom:20px}
+select{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:0 12px;min-width:220px}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.stats div{background:var(--card);border-radius:10px;padding:12px}.stats b{display:block;font:700 30px/1 "Barlow Condensed",sans-serif}.stats span{font-size:13px;color:var(--mute)}.stats i{font-style:normal;font-size:13px;font-weight:600}
+.up{color:var(--hot)}.dn{color:var(--cool)}
+.notes{margin:0 0 22px;padding:16px 18px;border-left:5px solid var(--flag);background:var(--card);border-radius:0 10px 10px 0}.notes h3{font-size:18px;margin-bottom:6px}.notes ul{margin:0;padding-left:18px}.notes li{margin:4px 0}.notes small{color:var(--mute)}
+.tb{display:grid;gap:7px}.tr{display:grid;grid-template-columns:10.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px}
+.tr .tk{position:relative;height:14px;background:var(--card);border-radius:3px}.tr .tk s{position:absolute;inset:0 auto 0 0;background:var(--turf);border-radius:3px}.tr .tk u{position:absolute;top:-3px;bottom:-3px;border-left:2px solid var(--ink)}
+.tr b{text-align:right;font-variant-numeric:tabular-nums}
+.legend{font-size:13px;color:var(--mute);margin:8px 0 0}.legend span{display:inline-block;width:12px;height:10px;background:var(--turf);border-radius:2px;margin-right:4px;vertical-align:baseline}.legend u{display:inline-block;width:0;height:12px;border-left:2px solid var(--ink);margin:0 4px 0 10px;vertical-align:middle}
+.roster{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 22px;padding:0;list-style:none}.roster li{background:var(--card);border-radius:20px;padding:5px 12px;font-size:14px}.roster li b{font-weight:600;color:var(--mute);font-size:12px;margin-right:4px}
+#ctrend{min-height:200px}
+@media(max-width:860px){.cgrid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.tr{grid-template-columns:8em minmax(0,1fr) 2.6em}}
+</style>
+<section class="band" id="crew"><div class="wrap">
+<div class="crewhead"><div><h2 id="ctitle">Crew card</h2><p class="lede" style="margin-bottom:0" id="csub"></p></div>
+<label>Referee <select id="pick"></select></label></div>
+<div class="cgrid"><div>
+<div class="stats" id="cstats"></div>
+<div class="notes" id="cnotes"></div>
+<h3>Crew on the field</h3><ul class="roster" id="roster"></ul>
+<h3>Flags per game by season</h3><div class="fig" id="ctrend"><svg></svg></div>
+</div><div>
+<h3>Penalty mix per game</h3><p class="legend"><span></span>This crew <u></u>League average</p>
+<div class="tb" id="ctypes" style="margin-top:12px"></div>
+<h3 style="margin-top:26px">Recent games</h3>
+<div class="scroll"><table id="clog"><thead><tr><th>Date</th><th>Game</th><th>Score</th><th>Flags</th><th>On home</th><th>On road</th></tr></thead><tbody></tbody></table></div>
+</div></div></div></section>
+
+<style>
+#board{background:var(--card)}#board th button{background:none;border:0;color:inherit;font-weight:600;font-size:14px;min-height:32px;padding:0}
+#board th button[aria-sort]::after{content:" ↓"}#board tbody tr{cursor:pointer}#board tbody tr:hover td{background:color-mix(in srgb,var(--flag) 14%,transparent)}
+</style>
+<section class="band" id="board"><div class="wrap">
+<h2>Crew leaderboard</h2><p class="lede" id="blede"></p>
+<div class="scroll"><table id="btable"><thead></thead><tbody></tbody></table></div>
+</div></section>
+
+<style>
+.heat td{text-align:center;font-size:14px;padding:8px 6px;font-variant-numeric:tabular-nums}.heat th{font-size:12px;white-space:normal;vertical-align:bottom;text-align:center;min-width:62px}.heat th:first-child,.heat td:first-child{text-align:left;position:sticky;left:0;background:var(--bg);min-width:9em}
+.scale{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin:-6px 0 14px}.scale i{width:140px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--cool),var(--bg),var(--hot));border:1px solid var(--line)}
+</style>
+<section class="band" id="prints"><div class="wrap">
+<h2>Crew fingerprints</h2><p class="lede">Each cell is a crew's calls per game for one penalty type, shaded by how far it sits from the league rate. Orange means the crew calls it more; green means less. Hover a cell for the exact difference.</p>
+<div class="scale">Fewer <i></i> More than league</div>
+<div class="scroll"><table class="heat" id="heat"><thead></thead><tbody></tbody></table></div>
+</div></section>
+
+<style>
+#trend .tgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}#ltrend{min-height:300px}
+@media(max-width:860px){#trend .tgrid{grid-template-columns:1fr}}
+</style>
+<section class="band" id="trend"><div class="wrap tgrid">
+<div><h2 id="ttitle">League trend</h2><p class="lede" id="tlede"></p><div class="fig" id="ltrend"><svg></svg></div></div>
+<div><h3>Most-called penalties per game</h3><div class="scroll"><table id="ttable"><thead></thead><tbody></tbody></table></div></div>
+</div></section>
+
+<style>
+footer{background:var(--turf2);color:#dbe9df}
+.lock{display:flex;align-items:center;gap:clamp(16px,3vw,32px);flex-wrap:wrap;padding-bottom:28px;margin-bottom:28px;border-bottom:1px solid rgba(255,255,255,.18)}
+.lock svg{width:clamp(84px,12vw,128px);height:clamp(84px,12vw,128px);color:#fff;flex:none}
+.lock b{display:block;font:700 clamp(40px,6vw,64px)/.95 Oswald,"Barlow Condensed",sans-serif;letter-spacing:1px;text-transform:uppercase;color:#fff}
+.lock p{display:flex;align-items:center;gap:12px;margin:12px 0 0;font-weight:500;color:#dbe9df}.lock p i{width:36px;height:7px;background:var(--flag);flex:none}footer a{color:var(--flag)}footer h2{color:#fff;font-size:28px;margin-bottom:8px}footer p{max-width:72ch;margin:.5rem 0}
+</style>
+<footer class="band" id="about"><div class="wrap">
+<div class="lock"><svg role="img" aria-label="OfficialReview logo"><use href="#orMark"/></svg><div><b>Official<br>Review</b><p><i></i>NFL officiating crew stats &amp; trends</p></div></div>
+<h2>About the numbers</h2>
+<p id="cov"></p>
+<p>Game results, betting totals and referee assignments come from the open <a href="https://github.com/nflverse/nfldata">nflverse nfldata</a> files; penalties come from <a href="https://github.com/nflverse/nflverse-data">nflverse play-by-play</a>. A "flag" here is an accepted penalty as recorded in play-by-play; declined and offsetting fouls are not counted, so totals run lower than all-flags-thrown counts on some sites. A spot check (Carl Cheffers' crew, 2022: 223) matches published accepted-penalty totals. Crews are grouped by referee. Over % compares the final combined score with the game's betting total.</p>
+<p>Betting and fantasy leans use the betting total and spread from nflverse and are for information only, not betting advice. Gambling problem? Call 1-800-GAMBLER.</p>
+<p>Scouting notes are generated automatically from the crew's numbers. This is a prototype; the data refreshes when the build script runs.</p>
+</div></footer>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>{
+const D=JSON.parse(document.getElementById('data').textContent);
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SHORT={"Offensive Holding":"Off. holding","False Start":"False start","Defensive Pass Interference":"Def. pass interference","Defensive Holding":"Def. holding","Unnecessary Roughness":"Unnecessary roughness","Roughing the Passer":"Roughing the passer","Defensive Offside":"Def. offside","Illegal Contact":"Illegal contact","Offensive Pass Interference":"Off. pass interference","Face Mask":"Face mask","Delay of Game":"Delay of game","Neutral Zone Infraction":"Neutral zone"};
+const last=D.seasons[D.seasons.length-1];
+const slug=r=>r.toLowerCase().replace(/[^a-z]+/g,'-');
+let season=D.cur_full||D.cur_weeks>=8?last:last-1,crew=null,sortKey='flags_pg';
+const PW=D.cur_full?'':`Wk 1–${D.cur_weeks}`;
+const sl=s=>s==='all'?`${D.seasons[0]}–${last}`:(+s===last&&PW?`${s} (${PW})`:String(s));
+const st=(r,s)=>s==='all'?D.crews[r].all:D.crews[r].seasons[s];
+const lg=s=>D.league[s];
+const pct=(a,b)=>Math.round((a/b-1)*100);
+const sign=n=>(n>0?'+':'')+n;
+
+
+const B=D.betting,T=D.teams;
+const fmtT=s=>{if(!s)return'';const[h,m]=s.split(':').map(Number);return `${(h+11)%12+1}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+const sgn1=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(Math.abs(v)<10?1:0);
+const totalLean=b=>{const t=b.margin_t;if(t>=2)return['Over','o'];if(t>=1)return['Slight over','o'];if(t<=-2)return['Under','u'];if(t<=-1)return['Slight under','u'];return['No edge','']};
+const passRead=b=>{const t=b.pass_t;if(t<=-1.5)return['Fade passing','u'];if(t<=-1)return['Slight passing fade','u'];if(t>=1.5)return['Passing boost','o'];if(t>=1)return['Slight passing boost','o'];return['Neutral','']};
+const lineTxt=g=>{if(g.spread==null)return'';if(g.spread===0)return'Pick';return g.spread>0?`${g.home} −${g.spread}`:`${g.away} −${-g.spread}`};
+const wpick={};
+const TI=D.team_info||{};
+const col=t=>{const x=TI[t]||{};const ok=c=>/^#[0-9a-f]{6}$/i.test(c||'');return{c1:ok(x.c1)?x.c1:'#555555',c2:ok(x.c2)?x.c2:'#999999',name:x.name||''}};
+const lum=h=>{const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255)};
+const side=(t,k)=>{const c=col(t);return `<div class="side ${k}"><div class="badge" style="background:${c.c1};border-color:${c.c2};color:${lum(c.c1)>.4?'#121512':'#ffffff'}">${esc(t)}</div><span>${esc(c.name)}</span></div>`};
+function impact(g,ref){
+  if(!ref||!B[ref])return `<div class="imp"><div class="tba">Pick a referee to preview the crew's effect, or check back when assignments post.</div></div>`;
+  const b=B[ref],[tl,tc]=totalLean(b),[pr,pc]=passRead(b);
+  return `<div class="imp">
+   <div><span>Total</span><span><span class="tag ${tc}">${tl}</span> ${sgn1(b.margin)} pts vs line; over ${b.over_pct}% of ${b.over_n}</span></div>
+   <div><span>Passing</span><span><span class="tag ${pc}">${pr}</span> ${sgn1(b.pass_yds_d)} pass yds${g.total!=null?'':''}</span></div>
+   <div><span>Flags</span><span>${sgn1(b.nflags_d)} a game vs avg; DPI yds ${sgn1(b.dpi_yds_d)}</span></div></div>`;
+}
+function gameCard(g,i){
+  const ta=T[g.away]||{},th=T[g.home]||{};
+  const refSel=g.ref?`<div class="fixed">Referee: ${esc(g.ref)}</div>`:`<label>Referee <select data-i="${i}" aria-label="Referee for ${esc(g.away)} at ${esc(g.home)}"><option value="">TBA</option>${D.referees.map(r=>`<option${wpick[i]===r?' selected':''}>${esc(r)}</option>`).join('')}</select></label>`;
+  return `<article class="gm" id="g${i}" style="--a1:${col(g.away).c1};--h1:${col(g.home).c1}"><div class="when"><span>${esc(g.weekday)} ${esc(g.date.slice(5).replace('-','/'))} · ${fmtT(g.time)}</span></div>
+  <div class="tm">${side(g.away,'a')}<small>at</small>${side(g.home,'h')}</div>
+  <div class="ln">${g.spread!=null?`<span>${esc(lineTxt(g))}</span>`:''}${g.total!=null?`<span>O/U ${g.total}</span>`:''}</div>
+  <div class="pen">Flags committed a game, ${last}: <b>${esc(g.away)} ${ta.committed??'–'}</b> (#${ta.rank??'–'}) · <b>${esc(g.home)} ${th.committed??'–'}</b> (#${th.rank??'–'})</div>
+  ${refSel}<div class="impwrap">${impact(g,g.ref||wpick[i])}</div></article>`;
+}
+function week(){
+  const S=D.slate;if(!S.length){$('#top').hidden=true;return}
+  const n=S.length,assigned=S.filter(g=>g.ref).length;
+  $('#wstatus span').textContent=assigned?`${assigned} of ${n} referee assignments posted`:'Referee assignments usually post midweek';
+  $('#wtitle').textContent=`${D.slate_label}: who's reffing your game`;
+  const hi=[...S].filter(g=>g.total!=null).sort((a,b)=>b.total-a.total),pen=[...new Set(S.flatMap(g=>[g.away,g.home]))].sort((a,b)=>(T[b]?.committed||0)-(T[a]?.committed||0))[0];
+  $('#wlede').textContent=`${n} games, ${S[0].weekday} ${S[0].date.slice(5).replace('-','/')} to ${S[n-1].weekday} ${S[n-1].date.slice(5).replace('-','/')}. Each card shows the line, both teams' penalty habits and, once a crew is set, what that crew has meant for totals and passing.`;
+  $('#wfig').innerHTML=`<div><b>${hi[0].total}</b><span>top total, ${esc(hi[0].away)} at ${esc(hi[0].home)}</span></div><div><b>${hi[hi.length-1].total}</b><span>lowest, ${esc(hi[hi.length-1].away)} at ${esc(hi[hi.length-1].home)}</span></div><div><b>${T[pen]?.committed}</b><span>${esc(pen)} flags a game, most on the slate</span></div>`;
+  $('#games').innerHTML=S.map(gameCard).join('');
+}
+function odds(){
+  const rows=D.referees.map(r=>({r,b:B[r]})).sort((a,b)=>b.b.margin-a.b.margin);
+  const top=rows[0],sig=rows.filter(o=>Math.abs(o.b.pass_t)>=2);
+  $('#otitle').textContent=sig.length?`No crew reliably moves the total, but ${sig.map(o=>o.r).join(', ')}'s crew cuts passing`:'No crew reliably moves the total';
+  $('#olede').textContent=`Games since 2021. "Avg vs total" is the final combined score minus the betting total; Δ columns compare each crew's games with that season's league average (both teams combined). Over % carries roughly ±${rows[1].b.over_ci} points of noise at 85–90 games, so only a "Slight" or stronger lean is worth a look.`;
+  $('#otable tbody').innerHTML=rows.map(({r,b})=>{const[tl,tc]=totalLean(b),[pr,pc]=passRead(b);return `<tr><td>${esc(r)}</td><td>${b.n}</td><td>${b.over_pct}</td><td>${sgn1(b.margin)}</td><td><span class="tag ${tc}">${tl}</span></td><td>${sgn1(b.pass_yds_d)}</td><td>${sgn1(b.rush_yds_d)}</td><td>${sgn1(b.nflags_d)}</td><td>${sgn1(b.dpi_yds_d)}</td><td><span class="tag ${pc}">${pr}</span></td></tr>`}).join('');
+}
+
+function hero(){
+  $('#seasons').innerHTML=['all',...D.seasons].map(s=>`<button aria-pressed="${s==season}" data-s="${s}">${s==='all'?'All':s==last?s+'*':s}</button>`).join('');
+  const minG=season==='all'?40:(+season===last?2:6);
+  const rows=D.referees.map(r=>({r,x:st(r,season)})).filter(o=>o.x&&o.x.games>=minG).sort((a,b)=>b.x.flags_pg-a.x.flags_pg);
+  const L=lg(season),top=rows[0],low=rows[rows.length-1];
+  $('#htitle').textContent=`Rankings: ${top.r}'s crew throws the most flags`;
+  $('#hlede').textContent=`${sl(season)}: ${top.x.flags_pg} flags a game, ${pct(top.x.flags_pg,L.flags_pg)}% above the league rate. ${low.r}'s crew is the quietest at ${low.x.flags_pg}.`;
+  $('#kfig').innerHTML=`<div><b>${L.flags_pg}</b><span>league flags per game</span></div><div><b>${L.yards_pg}</b><span>penalty yards per game</span></div><div><b>${L.home_pg} / ${L.away_pg}</b><span>flags on home / road team</span></div>`;
+  const max=Math.max(...rows.map(o=>o.x.flags_pg))*1.06;
+  $('#rank').innerHTML=rows.map(o=>`<button class="row${o.r===crew?' sel':''}" data-r="${esc(o.r)}" title="${esc(o.r)}: ${o.x.games} games"><span class="nm">${esc(o.r)}</span><span class="bar"><s style="width:${o.x.flags_pg/max*100}%"></s></span><span class="v">${o.x.flags_pg.toFixed(1)}</span></button>`).join('')
+   +`<div class="avg" id="avgline"><em>League ${L.flags_pg}</em></div>`;
+  requestAnimationFrame(()=>{const b=document.querySelector('#rank .bar');if(!b)return;const rk=$('#rank').getBoundingClientRect(),bb=b.getBoundingClientRect();$('#avgline').style.left=(bb.left-rk.left+bb.width*L.flags_pg/max)+'px'});
+}
+
+function card(){
+  const c=D.crews[crew],A=c.all,L=lg('all');
+  $('#ctitle').textContent=`${crew}'s crew`;
+  $('#csub').textContent=`${A.games} games refereed, ${D.seasons[0]}–${last}. Compared with the league over the same span.`;
+  const d=(v,l,inv)=>{const p=pct(v,l);return `<i class="${p>0?'up':p<0?'dn':''}">${sign(p)}% vs league</i>`};
+  $('#cstats').innerHTML=`<div><b>${A.flags_pg}</b><span>flags / game</span><br>${d(A.flags_pg,L.flags_pg)}</div><div><b>${A.yards_pg}</b><span>penalty yards / game</span><br>${d(A.yards_pg,L.yards_pg)}</div><div><b>${A.home_pg}–${A.away_pg}</b><span>on home–road team</span><br><i>league ${L.home_pg}–${L.away_pg}</i></div><div><b>${A.pts_pg}</b><span>points / game</span><br><i>over ${A.over_pct??'–'}% of totals</i></div>`;
+  $('#cnotes').innerHTML=`<h3>Scouting notes</h3><ul>${c.insights.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><small>Written automatically from the numbers on this card.</small>`;
+  $('#roster').innerHTML=c.roster.map(p=>`<li><b>${esc(p.pos)}</b>${esc(p.name)}</li>`).join('')||'<li>Roster not available</li>';
+  const max=Math.max(...D.types.map(t=>Math.max(A.types[t],L.types[t])))*1.05;
+  $('#ctypes').innerHTML=D.types.map(t=>`<div class="tr" title="${esc(t)}: crew ${A.types[t]} vs league ${L.types[t]} per game"><span>${SHORT[t]}</span><span class="tk"><s style="width:${A.types[t]/max*100}%"></s><u style="left:${L.types[t]/max*100}%"></u></span><b>${A.types[t].toFixed(2)}</b></div>`).join('');
+  $('#clog tbody').innerHTML=c.log.map(g=>`<tr><td>${esc(g.date)}</td><td>${esc(g.away)} @ ${esc(g.home)}</td><td>${esc(g.score)}</td><td>${g.flags}</td><td>${g.home_flags}</td><td>${g.away_flags}</td></tr>`).join('');
+  $('#pick').value=crew;drawCrewTrend();
+}
+
+function lineChart(svg,series,opts){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const P={l:34,r:14,t:16,b:26},xs=D.seasons,all=series.flatMap(s=>s.pts.map(p=>p[1])).filter(v=>v!=null);
+  const lo=Math.floor(Math.min(...all)-1),hi=Math.ceil(Math.max(...all)+1);
+  const X=i=>P.l+i*(W-P.l-P.r)/(xs.length-1),Y=v=>P.t+(hi-v)*(H-P.t-P.b)/(hi-lo);
+  let g='';for(let v=lo;v<=hi;v+=(hi-lo>6?2:1))g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${P.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`;
+  xs.forEach((s,i)=>{if(W<420&&i%2)return;g+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mute)">${s==last?s+'*':s}</text>`});
+  series.forEach(s=>{const pts=s.pts.map((p,i)=>p[1]==null?null:[X(i),Y(p[1])]);let d='',on=false;pts.forEach(p=>{if(!p){on=false;return}d+=(on?'L':'M')+p[0]+','+p[1];on=true});
+    g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="${s.w||2.5}" ${s.dash?'stroke-dasharray="5 4"':''}/>`+pts.filter(Boolean).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${s.c}"/>`).join('');
+    const lp=pts.filter(Boolean).pop();if(lp&&s.label)g+=`<text x="${Math.min(lp[0],W-P.r)-6}" y="${lp[1]-9}" text-anchor="end" font-size="12" font-weight="600" fill="${s.c}">${esc(s.label)}</text>`});
+  svg.innerHTML=g;
+}
+function drawCrewTrend(){const c=D.crews[crew];lineChart($('#ctrend svg'),[{pts:D.seasons.map(s=>[s,lg(s).flags_pg]),c:'var(--mute)',dash:1,w:2,label:'League'},{pts:D.seasons.map(s=>[s,c.seasons[s]?c.seasons[s].flags_pg:null]),c:'var(--turf)',label:'Crew'}])}
+function drawLeague(){lineChart($('#ltrend svg'),[{pts:D.seasons.map(s=>[s,lg(s).flags_pg]),c:'var(--turf)',w:3}])}
+
+const COLS=[['games','Games'],['flags_pg','Flags/g'],['yards_pg','Yards/g'],['home_pg','On home'],['away_pg','On road'],['pts_pg','Points/g'],['over_pct','Over %']];
+function board(){
+  const rows=D.referees.map(r=>({r,x:st(r,season)})).filter(o=>o.x).sort((a,b)=>(b.x[sortKey]??-1)-(a.x[sortKey]??-1));
+  $('#blede').textContent=`${sl(season)}. Select a column to sort, or a crew to open its card.${+season===last&&PW?` ${last} covers Weeks 1–${D.cur_weeks} only, so samples are small.`:''}`;
+  $('#btable thead').innerHTML=`<tr><th>Referee</th>${COLS.map(([k,n])=>`<th><button data-k="${k}" ${k===sortKey?'aria-sort="descending"':''}>${n}</button></th>`).join('')}</tr>`;
+  const L=lg(season);
+  $('#btable tbody').innerHTML=rows.map(o=>`<tr data-r="${esc(o.r)}"><td>${esc(o.r)}</td>${COLS.map(([k])=>`<td>${o.x[k]??'–'}</td>`).join('')}</tr>`).join('')+`<tr><td><b>League</b></td>${COLS.map(([k])=>`<td><b>${k==='games'?L.games:L[k]??'–'}</b></td>`).join('')}</tr>`;
+}
+
+function heat(){
+  const L=lg(season),minG=season==='all'?40:2;
+  const rows=D.referees.map(r=>({r,x:st(r,season)})).filter(o=>o.x&&o.x.games>=minG).sort((a,b)=>b.x.flags_pg-a.x.flags_pg);
+  $('#heat thead').innerHTML=`<tr><th>Referee</th>${D.types.map(t=>`<th>${SHORT[t]}</th>`).join('')}</tr>`;
+  $('#heat tbody').innerHTML=rows.map(o=>`<tr><td>${esc(o.r)}</td>${D.types.map(t=>{const lv=L.types[t]||.01,r=o.x.types[t]/lv-1,a=Math.min(Math.abs(r),.8)/.8*70;
+    return `<td style="background:color-mix(in srgb,${r>0?'var(--hot)':'var(--cool)'} ${a.toFixed(0)}%,transparent)" title="${esc(o.r)} · ${esc(t)}: ${o.x.types[t]} per game, ${sign(Math.round(r*100))}% vs league">${o.x.types[t].toFixed(2)}</td>`}).join('')}</tr>`).join('');
+}
+
+function trend(){
+  const a=lg(D.seasons[0]).flags_pg,b=lg(last-1).flags_pg;
+  $('#ttitle').textContent=`Flags rose from ${a} to ${b} a game`;
+  $('#tlede').textContent=`League-wide flags per game, ${D.seasons[0]}–${last-1}. *${last} covers Weeks 1–${D.cur_weeks} so far (${lg(last).flags_pg} a game).`;
+  $('#ttable thead').innerHTML=`<tr><th>Penalty</th>${D.seasons.map(s=>`<th>${s==last?s+'*':s}</th>`).join('')}</tr>`;
+  $('#ttable tbody').innerHTML=D.types.slice(0,8).map(t=>`<tr><td>${SHORT[t]}</td>${D.seasons.map(s=>`<td>${lg(s).types[t].toFixed(2)}</td>`).join('')}</tr>`).join('');
+  drawLeague();
+}
+
+function setCrew(r,scroll){if(!D.crews[r])return;crew=r;card();hero();try{history.replaceState(null,'','#'+slug(r))}catch(e){}if(scroll)$('#crew').scrollIntoView()}
+function fromHash(){const h=location.hash.slice(1);return D.referees.find(r=>slug(r)===h)}
+
+$('#pick').innerHTML=D.referees.map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join('');
+$('#pick').addEventListener('change',e=>setCrew(e.target.value));
+$('#seasons').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;season=b.dataset.s==='all'?'all':+b.dataset.s;hero();board();heat()});
+$('#rank').addEventListener('click',e=>{const b=e.target.closest('.row');if(b)setCrew(b.dataset.r,true)});
+$('#btable').addEventListener('click',e=>{const k=e.target.closest('button');if(k){sortKey=k.dataset.k;board();return}const tr=e.target.closest('tr[data-r]');if(tr)setCrew(tr.dataset.r,true)});
+window.addEventListener('hashchange',()=>{const r=fromHash();if(r&&r!==crew)setCrew(r,true)});
+const ro=new ResizeObserver(()=>{if(crew)drawCrewTrend();drawLeague();hero()});
+crew=fromHash()||D.referees.slice().sort((a,b)=>D.crews[b].all.flags_pg-D.crews[a].all.flags_pg)[0];
+$('#cov').textContent=D.coverage_note;
+week();odds();hero();card();board();heat();trend();
+$('#games').addEventListener('change',e=>{const s=e.target.closest('select[data-i]');if(!s)return;const i=+s.dataset.i;wpick[i]=s.value;s.closest('.gm').querySelector('.impwrap').innerHTML=impact(D.slate[i],s.value)});
+ro.observe($('#ltrend'));ro.observe($('#ctrend'));
+}</script>
+</body></html>
