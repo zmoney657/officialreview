@@ -178,15 +178,16 @@ footer{background:var(--turf2);color:#dbe9df}
 .lock{display:flex;align-items:center;gap:clamp(16px,3vw,32px);flex-wrap:wrap;padding-bottom:28px;margin-bottom:28px;border-bottom:1px solid rgba(255,255,255,.18)}
 .lock svg{width:clamp(84px,12vw,128px);height:clamp(84px,12vw,128px);color:#fff;flex:none}
 .lock b{display:block;font:700 clamp(40px,6vw,64px)/.95 Oswald,"Barlow Condensed",sans-serif;letter-spacing:1px;text-transform:uppercase;color:#fff}
-.lock p{display:flex;align-items:center;gap:12px;margin:12px 0 0;font-weight:500;color:#dbe9df}.lock p i{width:36px;height:7px;background:var(--flag);flex:none}footer a{color:var(--flag)}footer h2{color:#fff;font-size:28px;margin-bottom:8px}footer p{max-width:72ch;margin:.5rem 0}
+.lock p{display:flex;align-items:center;gap:12px;margin:12px 0 0;font-weight:500;color:#dbe9df}.lock p i{width:36px;height:7px;background:var(--flag);flex:none}footer a{color:var(--flag)}footer h2{color:#fff;font-size:28px;margin-bottom:8px}footer p{max-width:72ch;margin:.5rem 0}footer .fine{font-size:13px;color:#b9d2c1;margin-top:1.25rem}
 </style>
 <footer class="band" id="about"><div class="wrap">
 <div class="lock"><svg role="img" aria-label="OfficialReview logo"><use href="#orMark"/></svg><div><b>Official<br>Review</b><p><i></i>NFL officiating crew stats &amp; trends</p></div></div>
 <h2>About the numbers</h2>
 <p id="cov"></p>
-<p>Game results, betting totals and referee assignments come from the open <a href="https://github.com/nflverse/nfldata">nflverse nfldata</a> files; penalties come from <a href="https://github.com/nflverse/nflverse-data">nflverse play-by-play</a>. A "flag" here is an accepted penalty as recorded in play-by-play; declined and offsetting fouls are not counted, so totals run lower than all-flags-thrown counts on some sites. A spot check (Carl Cheffers' crew, 2022: 223) matches published accepted-penalty totals. Crews are grouped by referee. Over % compares the final combined score with the game's betting total.</p>
-<p>Betting and fantasy leans use the betting total and spread from nflverse and are for information only, not betting advice. Gambling problem? Call 1-800-GAMBLER.</p>
-<p>Scouting notes are generated automatically from the crew's numbers. This is a prototype; the data refreshes when the build script runs.</p>
+<p>Game results, betting lines and referee assignments come from the open <a href="https://github.com/nflverse/nfldata">nflverse</a> data project, and penalties come from <a href="https://github.com/nflverse/nflverse-data">nflverse play-by-play</a>. Weekly referee assignments are first reported by <a href="https://www.footballzebras.com">Football Zebras</a>. Penalty counts are accepted penalties: declined and offsetting fouls aren't included, so our totals can run lower than counts of every flag thrown. Crews are grouped by referee. Over % compares each game's final combined score with its betting total.</p>
+<p>Betting and fantasy leans are trends, not guarantees. They're for information only, not betting advice. Gambling problem? Call 1-800-GAMBLER.</p>
+<p>Scouting notes are written automatically from each crew's numbers. The site updates several times a week during the season, including when new referee assignments are announced. Follow <a href="https://x.com/_OfficialReview">@_OfficialReview on X</a> for weekly crew breakdowns.</p>
+<p class="fine">OfficialReview is an independent site and is not affiliated with the NFL, its teams or its officials. © 2026 OfficialReview.</p>
 </div></footer>
 
 <script type="application/json" id="data">__DATA__</script>
