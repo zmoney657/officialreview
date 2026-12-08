@@ -1,0 +1,85 @@
+name: Build and deploy OfficialReview
+
+ 
+
+on:
+
+  push:
+
+    branches: [main]
+
+  workflow_dispatch:        # "Run workflow" button for manual refreshes
+
+  schedule:
+
+    - cron: "17 11 * * 2"   # Tuesdays ~6 AM ET: picks up last week's results
+
+    - cron: "17 21 * * 3"   # Wednesdays ~4 PM ET: after referee assignments usually post
+
+    - cron: "17 15 * * 4"   # Thursdays ~10 AM ET: before Thursday Night Football
+
+ 
+
+permissions:
+
+  contents: read
+
+  pages: write
+
+  id-token: write
+
+ 
+
+concurrency:
+
+  group: pages
+
+  cancel-in-progress: true
+
+ 
+
+jobs:
+
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+
+        with:
+
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - run: bash fetch_data.sh
+
+      - run: python build.py
+
+      - uses: actions/upload-pages-artifact@v3
+
+        with:
+
+          path: site
+
+  deploy:
+
+    needs: build
+
+    runs-on: ubuntu-latest
+
+    environment:
+
+      name: github-pages
+
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+
+      - id: deployment
+
+        uses: actions/deploy-pages@v4
